@@ -110,6 +110,39 @@ def test_shell_help():
     s.help_treasure()
 
 
+_HELP_COMPLETIONS = """
+    ability bait champion chest cleric descend dragon elixir fighter goblin
+    mage ooze portal potion reroll retire retreat ring scale sceptre score
+    scroll skeleton sword talisman thief tools treasure undo
+""".split()
+
+
+@pytest.mark.parametrize("descend", [False, True])
+def test_shell_complete_help(descend):
+    """Confirm 'help <Tab>' offers every topic regardless of game state."""
+    s = _mechanical_shell(Game(random=random.Random(4)))
+    s.preloop()
+    if descend:
+        s.onecmd("descend")
+    assert s.complete_help("", "help ", 5, 5) == [
+        x + " " for x in _HELP_COMPLETIONS
+    ]
+    assert s.complete_help("sc", "help sc", 5, 7) == [
+        "scale ", "sceptre ", "score ", "scroll "
+    ]
+
+
+@pytest.mark.parametrize("topic", _HELP_COMPLETIONS)
+def test_shell_complete_help_answers(topic):
+    """Confirm every completed topic has help."""
+    s = _mechanical_shell(Game())
+    with patch("sys.stdout", new_callable=io.StringIO) as fake_out:
+        s.stdout = fake_out
+        s.onecmd(f"help {topic}")
+    assert fake_out.getvalue().strip()
+    assert "No help" not in fake_out.getvalue()
+
+
 @pytest.mark.parametrize("topic", struct.field_names(struct.Dungeon))
 def test_shell_help_dungeon(topic):
     """Confirm dungeon help defers to hero-specific rules."""
