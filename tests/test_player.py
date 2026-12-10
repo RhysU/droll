@@ -285,3 +285,19 @@ class TestComplete:
             "champion",
             "chest",
         ]
+
+    def test_complete2_dragon(self):
+        """Complete present party and owned hero treasure after 'dragon'."""
+        game = replace(
+            self.game,
+            party=struct.Party(fighter=1, mage=1),
+            treasure=replace(
+                self.game.treasure,
+                own=struct.Artifacts(sword=1, talisman=1, ring=1),
+            ),
+        )
+        expected = ["fighter", "mage", "sword", "talisman"]
+        allies = ("fighter", "dragon", "mage", "")
+        assert complete(game, allies[:2] + ("",), "", 2) == expected
+        assert complete(game, allies, "", 3) == expected
+        assert complete(game, allies[:2] + ("t",), "t", 2) == ["talisman"]

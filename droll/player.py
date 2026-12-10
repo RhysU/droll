@@ -260,6 +260,14 @@ def _available_targets(world: struct.World) -> set[str]:
     }
 
 
+def _available_allies(world: struct.World) -> set[str]:
+    """Candidate dragon allies (position 2+): party and hero treasures."""
+    party = {key for key, value in struct.field_items(world.party) if value}
+    own = world.treasure.own
+    owned = {key for key in _ARTIFACT_COMMANDS if getattr(own, key)}
+    return party | owned
+
+
 def _all_dice_names() -> set[str]:
     """All possible party and dungeon field names (position 2+)."""
     return {
@@ -282,6 +290,8 @@ def complete(
         candidates = set(struct.field_names(struct.Party))
     elif position == 1:
         candidates = _available_targets(world)
+    elif tokens[1] == "dragon":
+        candidates = _available_allies(world)
     else:
         candidates = _all_dice_names()
 
