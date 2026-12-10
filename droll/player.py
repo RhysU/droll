@@ -143,12 +143,18 @@ def apply(
                 raise DrollError("You must descend first.") from cause
             raise DrollError(str(cause)) from cause
 
-    # Reject artifact commands when the player doesn't own the treasure
-    if command in _ARTIFACT_COMMANDS and not getattr(world.treasure.own, command, 0):
-        raise DrollError(f"'{command}' not in player's treasure.")
+    # Dragon allies follow 'dragon' and, like the command, may be artifacts
+    allies = targets[1:] if targets[:1] == ("dragon",) else ()
 
-    # Convert artifact command name into corresponding hero type
-    command = _partify_command(player.artifacts, command)
+    # Reject artifacts the player doesn't own
+    for name in (command, *allies):
+        if name in _ARTIFACT_COMMANDS and not getattr(world.treasure.own, name, 0):
+            raise DrollError(f"'{name}' not in player's treasure.")
+
+    # Convert artifact names into corresponding hero types
+    command = _partify(player.artifacts, command)
+    if allies:
+        targets = ("dragon", *(_partify(player.artifacts, a) for a in allies))
 
     # Temporarily inflate party with treasure-as-hero counts
     prior_own = world.treasure.own
@@ -200,14 +206,14 @@ def apply(
     return world
 
 
-def _partify_command(artifacts: struct.Party, command: str) -> str:
-    """Convert an artifact name in the command to its hero name."""
+def _partify(artifacts: struct.Party, name: str) -> str:
+    """Convert an artifact name to its hero name."""
     reverse = {
         artifact: hero
         for hero, artifact in struct.field_items(artifacts)
         if artifact is not None
     }
-    return reverse.get(command, command)
+    return reverse.get(name, name)
 
 
 # Early tokens dominated by items/dice that can be applied/attacked.

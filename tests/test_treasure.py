@@ -181,6 +181,56 @@ class TestTreasureAsRecoveryType:
         assert game.dungeon.potion == 0
 
 
+class TestTreasureAsDragonAlly:
+    """Issue #213: treasures may join a dragon attack after 'dragon'."""
+
+    def setup_method(self):
+        """Fixture with monsters cleared, a dragon, and no cleric die."""
+        self.game = replace(
+            world.new_world(),
+            dungeon=struct.Dungeon(dragon=3),
+            party=struct.Party(fighter=1, mage=1),
+        )
+        self.randrange = random.Random(4).randrange
+
+    def _own(self, **artifacts):
+        """Fixture plus the given owned treasures."""
+        return replace(
+            self.game,
+            treasure=replace(
+                self.game.treasure,
+                own=replace(self.game.treasure.own, **artifacts),
+            ),
+        )
+
+    def test_talisman_joins_attack(self):
+        """Talisman substitutes for the missing cleric and is consumed."""
+        game = player.apply(
+            player.Default, self._own(talisman=1), self.randrange,
+            "fighter", "dragon", "talisman", "mage",
+        )
+        assert game.dungeon.dragon == 0
+        assert game.party == struct.Party()
+        assert game.treasure.own.talisman == 0
+        assert game.experience == 1
+
+    def test_unowned_talisman_rejected(self):
+        """Naming an unowned talisman is rejected."""
+        with pytest.raises(struct.DrollError, match="not in player's treasure"):
+            player.apply(
+                player.Default, self.game, self.randrange,
+                "fighter", "dragon", "talisman", "mage",
+            )
+
+    def test_sword_duplicates_fighter(self):
+        """Sword alongside a fighter is only 2 distinct heroes."""
+        with pytest.raises(struct.DrollError, match="distinct"):
+            player.apply(
+                player.Default, self._own(sword=1), self.randrange,
+                "fighter", "dragon", "sword", "mage",
+            )
+
+
 def test_replace_treasure_invalid_type():
     """replace_treasure raises DrollError for non-treasure names."""
     treasure = struct.Treasure(own=struct.Artifacts(sword=1))
