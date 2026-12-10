@@ -110,6 +110,29 @@ class TestTreasure:
         assert game.party.thief == 0
         assert game.dungeon.goblin == 1
 
+    @pytest.mark.parametrize(
+        "artifact, hero",
+        [
+            ("sword", "fighter"),
+            ("talisman", "cleric"),
+            ("sceptre", "mage"),
+            ("tools", "thief"),
+        ],
+    )
+    def test_die_spent_before_artifact(self, artifact, hero):
+        """Naming an artifact spends a matching party die first."""
+        game = replace(
+            self.game,
+            party=replace(self.game.party, **{hero: 1}),
+            treasure=replace(
+                self.game.treasure,
+                own=replace(self.game.treasure.own, **{artifact: 1}),
+            ),
+        )
+        game = player.apply(player.Default, game, None, artifact, "goblin")
+        assert getattr(game.party, hero) == 0
+        assert getattr(game.treasure.own, artifact) == 1
+
 
 class TestPhantomTreasure:
     """Bug 3: artifact commands must not work without owning the treasure."""
