@@ -470,7 +470,9 @@ class Shell(cmd.Cmd):
 
     def help_sceptre(self):
         """Display help for using sceptre treasures."""
-        print("""Sceptres behave identically to a mage.""")
+        print(textwrap.dedent("""\
+            Sceptres behave identically to a mage.
+            Commands spend mages before sceptres."""))
 
     def help_scroll(self):
         """Display help for using scroll treasures."""
@@ -478,7 +480,9 @@ class Shell(cmd.Cmd):
             Consume a scroll to quaff potions or re-roll dice:
 
                     scroll potion mage thief    # Drink 2 potions obtaining mage, thief
-                    reroll skeleton goblin      # Re-roll a skeleton and a goblin"""))
+                    reroll skeleton goblin      # Re-roll a skeleton and a goblin
+
+            Commands spend party scrolls before treasure scrolls."""))
         name = self._game.player_name
         if name in ("Enchantress", "Beguiler"):
             print(textwrap.dedent("""\
@@ -525,11 +529,15 @@ class Shell(cmd.Cmd):
 
     def help_sword(self):
         """Display help for using sword treasures."""
-        print("""Swords behave identically to a fighter.""")
+        print(textwrap.dedent("""\
+            Swords behave identically to a fighter.
+            Commands spend fighters before swords."""))
 
     def help_talisman(self):
         """Display help for using talisman treasures."""
-        print("""Talismans behave identically to a cleric.""")
+        print(textwrap.dedent("""\
+            Talismans behave identically to a cleric.
+            Commands spend clerics before talismans."""))
 
     def help_thief(self):
         """Display help for using the thief hero."""
@@ -545,7 +553,9 @@ class Shell(cmd.Cmd):
 
     def help_tools(self):
         """Display help for using tools treasures."""
-        print("""Tools behave identically to a thief.""")
+        print(textwrap.dedent("""\
+            Tools behave identically to a thief.
+            Commands spend thieves before tools."""))
 
     def help_score(self):
         """Display help for the scoring system."""
@@ -581,7 +591,10 @@ class Shell(cmd.Cmd):
                     bait        1   Lure the dragon
                     portal      2   Town portal to escape the dungeon
                     ring        1   Sneak past a dragon
-                    scale       1   But a pair of scales scores 4"""))
+                    scale       1   But a pair of scales scores 4
+
+            Commands spend party dice before matching treasure,
+            preserving score."""))
 
 
 def _banner(text: str) -> str:
