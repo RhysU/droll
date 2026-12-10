@@ -272,6 +272,17 @@ class Shell(cmd.Cmd):
         """Provide tab completion suggestions for command names."""
         return self.completedefault(text, line, begidx, endidx)
 
+    def complete_help(self, text, line, begidx, endidx):
+        """Complete every help topic regardless of game state."""
+        topics = {
+            name.split("_", 1)[1]
+            for name in cmd.Cmd.get_names(self)
+            if name.startswith(("do_", "help_"))
+        }
+        return sorted(
+            x + " " for x in topics - {"EOF", "help"} if x.startswith(text)
+        )
+
     # Overrides superclass behavior relying purely on do_XXX(...) methods.
     # Also, lies that help_XXX(...) present for completedefault(...) methods.
     _HELP_TOPICS = (*struct.field_names(struct.Dungeon), "score", "treasure")
