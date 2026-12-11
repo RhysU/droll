@@ -328,6 +328,9 @@ class Shell(cmd.Cmd):
         print(self.do_ability.__doc__)
         print()
         print(textwrap.indent(self._game.ability_doc, "    "))
+        if self._game.specialty:
+            print("\nFor this hero:\n")
+            print(textwrap.indent(self._game.specialty, " " * 8))
 
     def help_bait(self):
         """Display help for using bait against dragons."""

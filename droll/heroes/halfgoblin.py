@@ -29,11 +29,17 @@ _halfgoblin_quaff = partial(
     after_monsters=False,
 )
 
+_SPECIALTY = """\
+fighter chest               # Open one chest while monsters remain
+thief chest                 # Open all chests while monsters remain
+fighter potion cleric       # Drink 1 potion while monsters remain"""
+
 # Defined in terms of Default, not Half-Goblin, to permit advance(...) closure
 Chieftain = replace(
     Default,
     name="Chieftain",
     ability=chieftain_ability,
+    specialty=_SPECIALTY,
     advance=(lambda _: Chieftain),
     party=replace(
         Default.party,
@@ -76,4 +82,5 @@ HalfGoblin = replace(
     ability=halfgoblin_ability,
     advance=(lambda world: HalfGoblin if world.experience < 5 else Chieftain),
     party=Chieftain.party,
+    specialty=_SPECIALTY,
 )

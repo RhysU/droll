@@ -24,11 +24,17 @@ _occultist_defeat_dragon = partial(
     ),
 )
 
+_SPECIALTY = """\
+mage skeleton               # Defeat all skeletons
+cleric ooze                 # Defeat all ooze
+mage dragon mage fighter    # Mages stand in for clerics"""
+
 # Defined in terms of Default, not Occultist, to permit advance(...) closure
 Necromancer = replace(
     Default,
     name="Necromancer",
     ability=necromancer_ability,
+    specialty=_SPECIALTY,
     advance=(lambda _: Necromancer),
     party=replace(
         Default.party,
@@ -68,4 +74,5 @@ Occultist = replace(
     ability=occultist_ability,
     advance=(lambda world: Occultist if world.experience < 5 else Necromancer),
     party=Necromancer.party,
+    specialty=_SPECIALTY,
 )

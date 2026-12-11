@@ -7,7 +7,7 @@ from dataclasses import fields, replace
 import random
 import pytest
 
-from droll import player, struct, world
+from droll import heroes, player, struct, world
 
 
 def _remove_monsters(world: struct.World) -> struct.World:
@@ -301,3 +301,46 @@ class TestComplete:
         assert complete(game, allies[:2] + ("",), "", 2) == expected
         assert complete(game, allies, "", 3) == expected
         assert complete(game, allies[:2] + ("t",), "t", 2) == ["talisman"]
+
+
+_HEROES = [
+    getattr(heroes, name) for name in heroes.__all__ if name != "AVAILABLE"
+]
+
+
+def _examples(hero):
+    """Tokenized example commands from a hero's specialty."""
+    return [line.split("#")[0].split() for line in hero.specialty.splitlines()]
+
+
+@pytest.mark.parametrize("hero", _HEROES, ids=lambda hero: hero.name)
+def test_specialty_covers_differences(hero):
+    """Examples cover exactly each target and action unlike Default."""
+    differences = {
+        (target, action)
+        for name, actions in struct.field_items(hero.party)
+        for target, action in struct.field_items(actions)
+        if action is not getattr(getattr(player.Default.party, name), target)
+    }
+    covered = {
+        (target, getattr(getattr(hero.party, name), target))
+        for name, target, *_ in _examples(hero)
+    }
+    assert covered == differences
+
+
+@pytest.mark.parametrize(
+    "hero, tokens",
+    [(hero, tokens) for hero in _HEROES for tokens in _examples(hero)],
+    ids=lambda x: getattr(x, "name", None) or " ".join(x),
+)
+def test_specialty_examples(hero, tokens):
+    """Every example command succeeds for its hero."""
+    dungeon = {t: 1 for t in tokens if t in struct.field_names(struct.Dungeon)}
+    dungeon["dragon"] = 3 * ("dragon" in tokens)
+    game = replace(
+        world.new_world(),
+        dungeon=struct.Dungeon(**dungeon),
+        party=struct.Party(*([2] * len(fields(struct.Party)))),
+    )
+    player.apply(hero, game, random.Random(4).randrange, *tokens)
