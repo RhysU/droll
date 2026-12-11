@@ -71,8 +71,8 @@ Fighters defeat ALL goblins but only ONE skeleton or ooze:
         fighter skeleton              # Defeat one skeleton
         fighter ooze                  # Defeat one ooze
         fighter chest                 # Open one chest
-        fighter potion mage thief       # Drink 2 potions obtaining mage, thief
-        fighter dragon cleric mage      # Attack dragon with party of 3
+        fighter potion mage thief     # Drink 2 potions obtaining mage, thief
+        fighter dragon cleric mage    # Attack dragon with party of 3
 
 Score 0:  depth 1 in delve 1 with 0 XP plus 0 treasure
 Treasure: (empty)
