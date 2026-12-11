@@ -48,6 +48,7 @@ options:
 
 
 $ droll --seed 7 Knight
+
 ── Knight ────────────────────────────────────────
 Try: help ability
 
@@ -72,7 +73,6 @@ Fighters defeat ALL goblins but only ONE skeleton or ooze:
         fighter chest                 # Open one chest
         fighter potion mage thief       # Drink 2 potions obtaining mage, thief
         fighter dragon cleric mage      # Attack dragon with party of 3
-
 
 Score 0:  depth 1 in delve 1 with 0 XP plus 0 treasure
 Treasure: (empty)
@@ -248,23 +248,22 @@ to champions during party roll, and Mercenary/Commander receives one
 bonus scroll, discarded on regroup.
 
 Dragon dice accumulate across depths.  At 3 or more, dragons
-block progress and must be fought by 3 party members of
-different types.  Defeating a dragon earns 1 experience and
-draws 1 treasure.
+prevent descending or retiring.  After defeating all monsters,
+fight dragons with 3 party members of different types.
+Defeating a dragon earns 1 experience and draws 1 treasure.
 
-Two treasures affect dungeon progress:
-a ring lets you sneak past a blocking dragon, removing all
-dragon dice, and a portal immediately ends the delve, earning
-experience equal to your current depth.  When monsters or
-dragons block, retiring or retreating consumes a portal
-automatically if one is available; a ring is preferred over a
-portal when only a dragon blocks.
+Two treasures affect dungeon progress.  A ring sneaks past a
+blocking dragon, removing all dragon dice.  Descending or
+retiring uses one automatically.  A portal ends the delve,
+earning experience equal to your current depth.  When monsters
+or dragons block, retiring or retreating uses one automatically.
+Retiring uses a ring before a portal.
 
 Display notation:
 
 - `name×N` means N dice of that type, for example `champion×3`.
 - Dragon dice always show their count (e.g. `dragon×1`,
-  `dragon×2`) because at 3 or more they block progress.
+  `dragon×2`) because at 3 or more they prevent descending or retiring.
 - `name~D` or `name×N~D` in the party line means `D` of those
   dice are temporary and will be discarded at the next regroup.
   Regroup is the cleanup phase when descending, retiring, or
@@ -342,7 +341,7 @@ Total score = experience + treasure points.
 
 ## Quick Start
 
-Requires Python 3.9+.  Clone this repository, install (which
+Requires Python 3.11+.  Clone this repository, install (which
 provides the `droll` command), and run:
 
 ```
