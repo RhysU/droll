@@ -336,4 +336,19 @@ def test_shell_help_ability_specialty(name, shown):
     s = _mechanical_shell(Game(player=heroes.AVAILABLE[name]))
     with patch("sys.stdout", new_callable=io.StringIO) as fake_out:
         s.help_ability()
+    assert fake_out.getvalue().startswith(f"── {name} ")
+    assert "\n        ability\n" in fake_out.getvalue()
     assert ("For this hero:" in fake_out.getvalue()) == shown
+
+
+def test_shell_banner_once_per_delve():
+    """Confirm one banner per delve and one pointer to help ability."""
+    crusader = heroes.AVAILABLE["Crusader"]
+    s = Shell(Game(random=random.Random(1), player=crusader))
+    with patch("sys.stdout", new_callable=io.StringIO) as fake_out:
+        s.preloop()
+        for line in ("help", "ability", "undo", "descend", "retire"):
+            s.postcmd(s.onecmd(line), line)
+    output = fake_out.getvalue()
+    assert output.count("── Crusader") == 2
+    assert output.count("Try: help ability") == 1

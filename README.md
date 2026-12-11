@@ -49,8 +49,7 @@ options:
 
 $ droll --seed 7 Knight
 ── Knight ────────────────────────────────────────
-Convert all monster faces into dragon dice.
-Try: ability
+Try: help ability
 
 Score 0:  delve 1 with 0 XP plus 0 treasure
 Treasure: (empty)
@@ -116,11 +115,10 @@ Consider: ability retreat(+0 score)
 Party:    fighter cleric mage thief champion
 Dungeon:  goblin skeleton potion
 06 Knight> help ability
-Invoke the player's ability.
+── Knight ────────────────────────────────────────
+Convert all monster faces into dragon dice.
 
-    Convert all monster faces into dragon dice.
-
-    Example: ability
+        ability
 
 Score 0:  depth 3 in delve 1 with 0 XP plus 0 treasure
 Treasure: (empty)
