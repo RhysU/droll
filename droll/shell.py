@@ -30,6 +30,7 @@ class Shell(cmd.Cmd):
         self._game = game
         self._undo = None
         self._command_count = 0
+        self._banner_delve = 0  # Delve whose banner was last printed
         self._display_mode = display_mode
         _color = (
             display_mode == display.DisplayMode.CURRENT and sys.stdout.isatty()
@@ -56,39 +57,19 @@ class Shell(cmd.Cmd):
         self._undo = []
         self.postcmd(stop=False, line="")  # Prints initial world state
 
-    def _print_delve_banner(self) -> None:
-        """Print hero name and ability at the start of each delve."""
-        name = self._game.player_name
-        ability_doc = self._game.ability_doc
-
-        # Separate description lines from example lines
-        desc_parts = []
-        examples = []
-        for line in ability_doc.splitlines():
-            stripped = line.strip()
-            if stripped.lower().startswith("example:"):
-                examples.append(stripped.split(":", 1)[1].strip())
-            elif stripped:
-                desc_parts.append(stripped)
-
-        print(f"\n{self._help}{_banner(name)}{self._reset}")
-
-        # Description
-        for part in desc_parts:
-            print(part)
-
-        # One suggestion per line
-        for example in examples:
-            print(f"Try: {self._command}{example}{self._reset}")
-
-        print()
-
     def _postcmd_current(self, stop, line) -> None:
         """Display state using the compact summary format."""
         self.prompt = f"{self._prompt_color}{self._command_count:02d} {self._game.player_name}> {self._reset}"
         print()
-        if line != "EOF" and not stop and self._game.world.depth == 0:
-            self._print_delve_banner()
+        # Name the hero each delve, pointing once to 'help ability'
+        delve = self._game.world.delve
+        if line != "EOF" and not stop and delve != self._banner_delve:
+            self._banner_delve = delve
+            rule = _banner(self._game.player_name)
+            print(f"{self._help}{rule}{self._reset}")
+            if delve == 1:
+                print(f"Try: {self._command}help ability{self._reset}")
+            print()
         if line != "EOF":
             feasible = [] if stop else [
                 name[3:]
@@ -325,9 +306,13 @@ class Shell(cmd.Cmd):
 
     def help_ability(self):
         """Display help for the ability command."""
-        print(self.do_ability.__doc__)
-        print()
-        print(textwrap.indent(self._game.ability_doc, "    "))
+        lines, tag = self._game.ability_doc.splitlines(), "Example: "
+        examples = [x.removeprefix(tag) for x in lines if x.startswith(tag)]
+        summary = [x for x in lines if x and not x.startswith(tag)]
+        print(_banner(self._game.player_name), *summary, sep="\n")
+        if examples:
+            print()
+            print(textwrap.indent("\n".join(examples), " " * 8))
         if self._game.specialty:
             print("\nFor this hero:\n")
             print(textwrap.indent(self._game.specialty, " " * 8))
