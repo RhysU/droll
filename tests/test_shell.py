@@ -152,6 +152,16 @@ def test_shell_help_dungeon(topic):
     assert s.doc_hero_rules in fake_out.getvalue()
 
 
+@pytest.mark.parametrize("topic", struct.field_names(struct.Party))
+def test_shell_help_party_aligned(topic):
+    """Confirm party help aligns every example comment."""
+    s = _mechanical_shell(Game())
+    with patch("sys.stdout", new_callable=io.StringIO) as fake_out:
+        s.onecmd(f"help {topic}")
+    lines = fake_out.getvalue().splitlines()
+    assert len({x.index("#") for x in lines if "#" in x}) == 1
+
+
 # Strategy for testing, further below, will turn docstrings into assertions
 def parse_summary_command(text) -> typing.Iterable[typing.Tuple[str, str]]:
     """Parse input like the following into (summary, command) tuples:

@@ -296,12 +296,6 @@ class Shell(cmd.Cmd):
             print(self._reset, end="")
 
     doc_header = "Feasible commands (help <command>):"
-    doc_dragon_example = (
-        "        {0} dragon cleric mage      # Attack dragon with party of 3"
-    )
-    doc_potion_example = (
-        "        {0} potion mage thief       # Drink 2 potions obtaining mage, thief"
-    )
     doc_hero_rules = "Your hero may change these rules per 'help ability'."
 
     def help_ability(self):
@@ -326,12 +320,12 @@ class Shell(cmd.Cmd):
         print(textwrap.dedent(f"""\
             Champions defeat ALL of any monster type and open ALL chests:
 
-                    champion goblin              # Defeat all goblins
+                    champion goblin               # Defeat all goblins
                     champion skeleton             # Defeat all skeletons
                     champion ooze                 # Defeat all ooze
                     champion chest                # Open all chests
-            {self.doc_potion_example.format("champion")}
-            {self.doc_dragon_example.format("champion")}"""))
+            {_doc_potion_example("champion")}
+            {_doc_dragon_example("champion")}"""))
 
     def help_chest(self):
         """Display help for opening chests."""
@@ -355,8 +349,8 @@ class Shell(cmd.Cmd):
                     cleric goblin                 # Defeat one goblin
                     cleric ooze                   # Defeat one ooze
                     cleric chest                  # Open one chest
-            {self.doc_potion_example.format("cleric")}
-            {self.doc_dragon_example.format("cleric")}"""))
+            {_doc_potion_example("cleric")}
+            {_doc_dragon_example("cleric")}"""))
 
     def help_dragon(self):
         """Display help for dragon mechanics."""
@@ -389,8 +383,8 @@ class Shell(cmd.Cmd):
                     fighter skeleton              # Defeat one skeleton
                     fighter ooze                  # Defeat one ooze
                     fighter chest                 # Open one chest
-            {self.doc_potion_example.format("fighter")}
-            {self.doc_dragon_example.format("fighter")}"""))
+            {_doc_potion_example("fighter")}
+            {_doc_dragon_example("fighter")}"""))
 
     def help_goblin(self):
         """Display help for defeating goblins."""
@@ -414,8 +408,8 @@ class Shell(cmd.Cmd):
                     mage goblin                   # Defeat one goblin
                     mage skeleton                 # Defeat one skeleton
                     mage chest                    # Open one chest
-            {self.doc_potion_example.format("mage")}
-            {self.doc_dragon_example.format("mage")}"""))
+            {_doc_potion_example("mage")}
+            {_doc_dragon_example("mage")}"""))
 
     def help_ooze(self):
         """Display help for defeating ooze."""
@@ -536,8 +530,8 @@ class Shell(cmd.Cmd):
                     thief goblin                  # Defeat one goblin
                     thief skeleton                # Defeat one skeleton
                     thief ooze                    # Defeat one ooze
-            {self.doc_potion_example.format("thief")}
-            {self.doc_dragon_example.format("thief")}"""))
+            {_doc_potion_example("thief")}
+            {_doc_dragon_example("thief")}"""))
 
     def help_tools(self):
         """Display help for using tools treasures."""
@@ -603,3 +597,15 @@ def _no_arguments(line: str) -> None:
     ignoring the extra argument, which would confuse the player."""
     if line:
         raise DrollError("Command accepts no arguments.")
+
+
+def _doc_dragon_example(hero: str) -> str:
+    """Show a hero attacking a dragon."""
+    command = f"{hero} dragon cleric mage"
+    return f"        {command:<30}# Attack dragon with party of 3"
+
+
+def _doc_potion_example(hero: str) -> str:
+    """Show a hero drinking potions."""
+    command = f"{hero} potion mage thief"
+    return f"        {command:<30}# Drink 2 potions obtaining mage, thief"
