@@ -135,6 +135,7 @@ class Player:
     roll: Roll
     artifacts: Party
     party: Party
+    specialty: str = ""  # Example commands where party differs
 
 
 Advance = Callable[[World], Player]

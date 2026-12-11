@@ -38,6 +38,7 @@ DragonSlayer = replace(
     Default,
     name="DragonSlayer",
     ability=dragonslayer_ability,
+    specialty="fighter dragon cleric       # Use only 2 distinct heroes",
     advance=(lambda _: DragonSlayer),
     roll=replace(Default.roll, party=_knight_roll_party),
     party=struct.Party(

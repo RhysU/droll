@@ -94,6 +94,11 @@ class Game:
         return inspect.cleandoc(self._player.ability.__doc__)
 
     @property
+    def specialty(self) -> str:
+        """Example commands where the current player's party differs."""
+        return self._player.specialty
+
+    @property
     def bait_doc(self) -> str:
         """The docstring of the current player's bait action."""
         return self._player.bait.__doc__

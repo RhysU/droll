@@ -25,11 +25,17 @@ _spellsword_defeat_dragon = partial(
 )
 
 
+_SPECIALTY = """\
+mage goblin                 # Defeat all goblins
+fighter ooze                # Defeat all ooze
+mage dragon mage cleric     # Mages stand in for fighters"""
+
 # Defined in terms of Default, not Spellsword, to permit advance(...) closure
 Battlemage = replace(
     Default,
     name="Battlemage",
     ability=battlemage_ability,
+    specialty=_SPECIALTY,
     advance=(lambda _: Battlemage),
     party=replace(
         Default.party,
@@ -69,4 +75,5 @@ Spellsword = replace(
     ability=spellsword_ability,
     advance=(lambda world: Spellsword if world.experience < 5 else Battlemage),
     party=Battlemage.party,
+    specialty=_SPECIALTY,
 )

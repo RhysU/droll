@@ -24,11 +24,17 @@ _crusader_defeat_dragon = partial(
     ),
 )
 
+_SPECIALTY = """\
+cleric goblin               # Defeat all goblins
+fighter skeleton            # Defeat all skeletons
+cleric dragon cleric mage   # Clerics stand in for fighters"""
+
 # Defined in terms of Default, not Crusader, to permit advance(...) closure
 Paladin = replace(
     Default,
     name="Paladin",
     ability=paladin_ability,
+    specialty=_SPECIALTY,
     advance=(lambda _: Paladin),
     party=struct.Party(
         fighter=replace(

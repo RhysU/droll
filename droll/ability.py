@@ -170,12 +170,8 @@ def commander_ability(
     targets: tuple[str, ...] = (),
 ) -> struct.World:
     """Rerolls any number of Party and Dungeon dice.
-    Each fighter defeats one additional monster beyond its usual targets.
-    Specify two targets when monsters remain after the first, e.g.
-    'fighter goblin skeleton' defeats all goblins and one skeleton.
 
-    Example: ability goblin skeleton
-    Example: fighter goblin ooze"""
+    Example: ability goblin skeleton"""
     if not targets:
         raise DrollError(f"At least 1 reroll target required for {command}.")
     world = _consume_ability(world)
@@ -255,10 +251,8 @@ def dragonslayer_ability(
     targets: tuple[str, ...] = (),
 ) -> struct.World:
     """Convert all monster faces into dragon dice.
-    Dragons require only 2 distinct party members to defeat.
 
-    Example: ability
-    Example: fighter dragon mage"""
+    Example: ability"""
     return knight_ability(world, randrange, command, targets)
 
 
@@ -303,12 +297,8 @@ def bard_ability(
     targets: tuple[str, ...] = (),
 ) -> struct.World:
     """Discard all dragon dice.
-    Each champion defeats one additional monster beyond its usual targets.
-    Specify two targets when monsters remain after the first, e.g.
-    'champion goblin skeleton' defeats all goblins and one skeleton.
 
-    Example: ability
-    Example: champion goblin ooze"""
+    Example: ability"""
     return minstrel_ability(world, randrange, command, targets)
 
 

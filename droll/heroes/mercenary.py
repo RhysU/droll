@@ -26,11 +26,17 @@ def _mercenary_roll_party(
     )
 
 
+_COMMANDER_SPECIALTY = """\
+fighter goblin ooze         # Defeat all goblins and one ooze
+fighter skeleton goblin     # Defeat one skeleton and one goblin
+fighter ooze goblin         # Defeat one ooze and one goblin"""
+
 # Defined in terms of Default, not Mercenary, to permit advance(...) closure
 Commander = replace(
     Default,
     name="Commander",
     ability=commander_ability,
+    specialty=_COMMANDER_SPECIALTY,
     advance=(lambda _: Commander),
     roll=replace(Default.roll, party=_mercenary_roll_party),
     party=replace(

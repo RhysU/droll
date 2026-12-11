@@ -25,11 +25,19 @@ _beguiler_defeat_dragon = partial(
     ),
 )
 
+_SPECIALTY = """\
+scroll goblin               # Defeat all goblins
+scroll skeleton             # Defeat all skeletons
+scroll ooze                 # Defeat all ooze
+scroll chest                # Open all chests
+scroll dragon fighter mage  # Scrolls stand in for any hero"""
+
 # Defined in terms of Default, not Enchantress, to permit advance(...) closure
 Beguiler = replace(
     Default,
     name="Beguiler",
     ability=beguiler_ability,
+    specialty=_SPECIALTY,
     advance=(lambda _: Beguiler),
     party=replace(
         Default.party,
@@ -52,4 +60,5 @@ Enchantress = replace(
     ability=enchantress_ability,
     advance=(lambda world: Enchantress if world.experience < 5 else Beguiler),
     party=Beguiler.party,
+    specialty=_SPECIALTY,
 )

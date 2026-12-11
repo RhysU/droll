@@ -55,11 +55,23 @@ _Minstrel_Party = struct.Party(
     ),
 )
 
+_MINSTREL_SPECIALTY = """\
+thief ooze                  # Defeat all ooze
+mage chest                  # Open all chests
+thief dragon thief cleric   # Thieves stand in for mages"""
+
+_BARD_SPECIALTY = """\
+champion goblin ooze        # Defeat all goblins and one ooze
+champion skeleton goblin    # Defeat all skeletons and one goblin
+champion ooze goblin        # Defeat all ooze and one goblin
+""" + _MINSTREL_SPECIALTY
+
 # Defined in terms of Default, not Minstrel, to permit advance(...) closure
 Bard = replace(
     Default,
     name="Bard",
     ability=bard_ability,
+    specialty=_BARD_SPECIALTY,
     advance=(lambda _: Bard),  # Cannot advance further
     party=replace(
         _Minstrel_Party,
@@ -78,6 +90,7 @@ Minstrel = replace(
     Default,
     name="Minstrel",
     ability=minstrel_ability,
+    specialty=_MINSTREL_SPECIALTY,
     advance=(lambda world: Minstrel if world.experience < 5 else Bard),
     party=_Minstrel_Party,
 )

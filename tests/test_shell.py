@@ -10,7 +10,7 @@ import pytest
 from dataclasses import replace
 from unittest.mock import patch
 
-from droll import struct
+from droll import heroes, struct
 from droll.display import DisplayMode
 from droll.struct import DrollError
 from droll.game import Game
@@ -326,3 +326,14 @@ def test_command_counter_increments_on_mutation():
     # Failed undo (nothing left to undo) does not decrement
     s.onecmd("undo")
     assert s._command_count == 1
+
+
+@pytest.mark.parametrize(
+    "name, shown", [("Knight", False), ("Spellsword", True)]
+)
+def test_shell_help_ability_specialty(name, shown):
+    """Confirm 'help ability' shows a specialty only when present."""
+    s = _mechanical_shell(Game(player=heroes.AVAILABLE[name]))
+    with patch("sys.stdout", new_callable=io.StringIO) as fake_out:
+        s.help_ability()
+    assert ("For this hero:" in fake_out.getvalue()) == shown
