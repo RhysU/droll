@@ -184,6 +184,14 @@ Dungeon:  dragon×2
 14 Knight> retire
 ```
 
+Each command prints these lines:
+
+- `Score`: total, with depth, delve, experience, and treasure points.
+- `Treasure`: owned treasure.
+- `Consider`: feasible commands, with the score change each brings,
+  such as `retire(+5 score)`.
+- `Party` and `Dungeon`: dice in play.
+
 In addition to the commands shown on the "Consider:" line,
 party members and treasures in your possession are valid
 commands.  Type "help" to see the full list.
