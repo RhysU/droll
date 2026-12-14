@@ -15,6 +15,7 @@ from .struct import DrollError
 __all__ = (
     "Game",
     "GameState",
+    "History",
 )
 
 
@@ -239,3 +240,36 @@ class Game:
             text=text,
             position=len(head),
         )
+
+
+class History:
+    """Prior games restorable without re-rolling or re-drawing."""
+
+    def __init__(self) -> None:
+        """Begin with no moves and nothing to undo."""
+        self._games = []
+        self.moves = 0  # Changing commands net of undos
+
+    @property
+    def undoable(self) -> bool:
+        """Is any prior game restorable?"""
+        return bool(self._games)
+
+    def record(self, before: Game, after: Game) -> None:
+        """Remember before, forgetting all once randomness is consumed."""
+        # Okay would be 'Oh! I should have used a fighter on the goblin!'
+        # Not okay would be undoing a 'descend' to roll a different dungeon.
+        if before == after:
+            return
+        self.moves += 1
+        if before.randstate() != after.randstate():
+            self._games.clear()
+        else:
+            self._games.append(before)
+
+    def undo(self) -> Game:
+        """Most recent prior game."""
+        if not self._games:
+            raise DrollError("Cannot undo any prior command(s).")
+        self.moves -= 1
+        return self._games.pop()

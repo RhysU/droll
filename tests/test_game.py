@@ -3,13 +3,14 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 """Testing of Game (at least driving with basic commands)."""
 
+import copy
 from dataclasses import replace
 import random
 import pytest
 
 from droll import struct
 from droll.struct import DrollError
-from droll.game import Game, GameState
+from droll.game import Game, GameState, History
 from droll.player import Default
 
 
@@ -226,3 +227,83 @@ def test_next_delve_returns_stop_after_three():
     g._world = replace(g._world, dungeon=struct.Dungeon())
     result = g.retire()
     assert result == GameState.STOP
+
+
+def test_history_retains_change():
+    """History retains a changed game sharing random state."""
+    g = Game(random=random.Random(4), player=Default)
+    g.descend()
+    before = copy.copy(g)
+    g.apply("fighter", "goblin")
+    h = History()
+    h.record(before, g)
+    assert h.undoable
+    assert h.undo() == before
+    assert not h.undoable
+
+
+def test_history_ignores_no_change():
+    """History ignores an unchanged game."""
+    g = Game(random=random.Random(4), player=Default)
+    h = History()
+    h.record(copy.copy(g), g)
+    assert not h.undoable
+
+
+def test_history_forgets_randomness():
+    """History forgets everything once randomness is consumed."""
+    g = Game(random=random.Random(4), player=Default)
+    g.descend()
+    h = History()
+    before = copy.copy(g)
+    g.apply("fighter", "goblin")
+    h.record(before, g)
+    before = copy.copy(g)
+    g.descend()
+    h.record(before, g)
+    assert not h.undoable
+
+
+def test_history_undo_empty():
+    """History refuses to undo nothing."""
+    with pytest.raises(DrollError):
+        History().undo()
+
+
+def test_history_moves():
+    """Moves count changes net of undos, ignoring no-ops and failures."""
+    g = Game(random=random.Random(4), player=Default)
+    h = History()
+
+    def play(command, *args):
+        """Run a Game command, recording it in History."""
+        before = copy.copy(g)
+        getattr(g, command)(*args)
+        h.record(before, g)
+
+    # Unchanged games and failed undos do not count
+    h.record(copy.copy(g), g)
+    assert h.moves == 0
+    with pytest.raises(DrollError):
+        h.undo()
+    assert h.moves == 0
+
+    # Changes count whether or not randomness is consumed
+    play("descend")
+    assert h.moves == 1
+    play("apply", "fighter", "goblin")  # Seed 4 depth 1 has a goblin
+    assert h.moves == 2
+
+    # Each successful undo decrements
+    g = h.undo()
+    assert h.moves == 1
+    g._world = replace(g._world, dungeon=struct.Dungeon(goblin=1, ooze=1))
+    play("apply", "fighter", "goblin")
+    play("apply", "cleric", "ooze")
+    assert h.moves == 3
+    g = h.undo()
+    g = h.undo()
+    assert h.moves == 1
+    with pytest.raises(DrollError):
+        h.undo()
+    assert h.moves == 1
