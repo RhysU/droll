@@ -99,10 +99,11 @@ def compact_summary(
 
     # Build the location line with score breakdown
     treasure_score = score - w.experience
+    earned = f"with {w.experience} XP plus {treasure_score} treasure"
     if w.depth:
-        location = f"depth {w.depth} in delve {w.delve} with {w.experience} XP plus {treasure_score} treasure"
+        location = f"depth {w.depth} in delve {w.delve} {earned}"
     else:
-        location = f"delve {w.delve} with {w.experience} XP plus {treasure_score} treasure"
+        location = f"delve {w.delve} {earned}"
 
     # Format each component
     treasure_str = _format_treasure(w.treasure.own)

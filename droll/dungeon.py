@@ -25,6 +25,7 @@ def _check_dungeon_target(target: str) -> None:
     if target not in _DUNGEON_FIELDS:
         raise DrollError(f"Unknown dungeon target '{target}'.")
 
+
 # A dragon blocks progress when this many or more dragon dice are present.
 DRAGON_BLOCKING_THRESHOLD = 3
 

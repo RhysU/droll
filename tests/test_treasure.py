@@ -3,8 +3,9 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 """Testing of world-to-world transitions stemming from using treasure."""
 
-from dataclasses import fields, replace
 import random
+from dataclasses import fields, replace
+
 import pytest
 
 from droll import player, struct, world

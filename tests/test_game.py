@@ -4,14 +4,15 @@
 """Testing of Game (at least driving with basic commands)."""
 
 import copy
-from dataclasses import replace
 import random
+from dataclasses import replace
+
 import pytest
 
 from droll import heroes, struct
-from droll.struct import DrollError
 from droll.game import Game, GameState, History
 from droll.player import Default
+from droll.struct import DrollError
 
 
 def test_game_repr():

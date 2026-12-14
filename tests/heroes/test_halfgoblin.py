@@ -4,6 +4,7 @@
 """Tests for HalfGoblin/Chieftain hero abilities."""
 
 import random
+
 import pytest
 
 from droll import struct

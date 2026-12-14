@@ -71,7 +71,7 @@ def test_enchantress_message_without_target():
         party=struct.Party(fighter=1),
     )
     with pytest.raises(struct.DrollError):
-        result = enchantress_ability(world, _UNUSED, "ability")
+        enchantress_ability(world, _UNUSED, "ability")
 
 
 def test_beguiler_message_without_target():
@@ -82,7 +82,7 @@ def test_beguiler_message_without_target():
         party=struct.Party(fighter=1),
     )
     with pytest.raises(struct.DrollError):
-        result = beguiler_ability(world, _UNUSED, "ability")
+        beguiler_ability(world, _UNUSED, "ability")
 
 
 def test_enchantress_advances_to_beguiler():

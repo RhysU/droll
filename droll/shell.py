@@ -15,6 +15,7 @@ from .struct import DrollError
 
 __all__ = ("Shell",)
 
+
 class Shell(cmd.Cmd):
     """REPL permitting playing a Game via tab-completion shell."""
 
@@ -56,7 +57,10 @@ class Shell(cmd.Cmd):
 
     def _postcmd_current(self, stop, line) -> None:
         """Display state using the compact summary format."""
-        self.prompt = f"{self._prompt_color}{self._history.moves:02d} {self._game.player_name}> {self._reset}"
+        self.prompt = (
+            f"{self._prompt_color}{self._history.moves:02d}"
+            f" {self._game.player_name}> {self._reset}"
+        )
         print()
         # Name the hero each delve, pointing once to 'help ability'
         delve = self._game.world.delve
@@ -74,8 +78,8 @@ class Shell(cmd.Cmd):
                 if name.startswith("do_")
             ]
             available = [
-                cmd for cmd in feasible
-                if cmd in self._AVAILABLE_COMMANDS
+                command for command in feasible
+                if command in self._AVAILABLE_COMMANDS
             ]
             deltas = self._game.score_deltas()
             summary = display.compact_summary(
@@ -85,9 +89,9 @@ class Shell(cmd.Cmd):
                 available,
                 deltas,
             )
-            for cmd in feasible:
+            for command in feasible:
                 summary = summary.replace(
-                    cmd, f"{self._command}{cmd}{self._reset}"
+                    command, f"{self._command}{command}{self._reset}"
                 )
             summary = summary.replace(
                 "dragon", f"{self._dragon}dragon{self._reset}"
@@ -107,7 +111,10 @@ class Shell(cmd.Cmd):
                 w = self._game.world
                 xp = w.experience
                 tp = self._game.score - xp
-                text = f"Game over!  Final score: {self._game.score} ({xp} XP + {tp} treasure)"
+                text = (
+                    f"Game over!  Final score: {self._game.score}"
+                    f" ({xp} XP + {tp} treasure)"
+                )
                 print(f"\n{self._help}{_banner(text)}{self._reset}")
 
     def _postcmd_legacy(self, stop, line) -> None:
@@ -120,7 +127,10 @@ class Shell(cmd.Cmd):
                 w = self._game.world
                 xp = w.experience
                 tp = self._game.score - xp
-                print(f"\nGame over!  Final score: {self._game.score} ({xp} XP + {tp} treasure)")
+                print(
+                    f"\nGame over!  Final score: {self._game.score}"
+                    f" ({xp} XP + {tp} treasure)"
+                )
 
     def postcmd(self, stop, line) -> bool:
         """Print game state after each command and final details on exit."""
@@ -130,7 +140,7 @@ class Shell(cmd.Cmd):
             self._postcmd_current(should_stop, line)
         else:
             self._postcmd_legacy(should_stop, line)
-        print("", end="", flush=True)
+        print(end="", flush=True)
         return should_stop
 
     _AVAILABLE_COMMANDS = frozenset(
@@ -458,7 +468,8 @@ class Shell(cmd.Cmd):
             )
         elif name in ("Mercenary", "Commander"):
             print(
-                "\nAs Mercenary/Commander, you receive one bonus scroll, discarded on regroup."
+                "\nAs Mercenary/Commander, you receive one bonus scroll,"
+                " discarded on regroup."
             )
 
     def help_reroll(self):

@@ -8,30 +8,30 @@ from types import MappingProxyType
 from .crusader import Crusader, Paladin
 from .enchantress import Beguiler, Enchantress
 from .halfgoblin import Chieftain, HalfGoblin
-from .knight import Knight, DragonSlayer
-from .mercenary import Mercenary, Commander
-from .minstrel import Minstrel, Bard
-from .occultist import Occultist, Necromancer
-from .spellsword import Spellsword, Battlemage
+from .knight import DragonSlayer, Knight
+from .mercenary import Commander, Mercenary
+from .minstrel import Bard, Minstrel
+from .occultist import Necromancer, Occultist
+from .spellsword import Battlemage, Spellsword
 
 __all__ = (
     "AVAILABLE",
-    Bard.name,
-    Battlemage.name,
-    Beguiler.name,
-    Chieftain.name,
-    Commander.name,
-    Crusader.name,
-    DragonSlayer.name,
-    Enchantress.name,
-    HalfGoblin.name,
-    Knight.name,
-    Mercenary.name,
-    Minstrel.name,
-    Necromancer.name,
-    Occultist.name,
-    Paladin.name,
-    Spellsword.name,
+    "Bard",
+    "Battlemage",
+    "Beguiler",
+    "Chieftain",
+    "Commander",
+    "Crusader",
+    "DragonSlayer",
+    "Enchantress",
+    "HalfGoblin",
+    "Knight",
+    "Mercenary",
+    "Minstrel",
+    "Necromancer",
+    "Occultist",
+    "Paladin",
+    "Spellsword",
 )
 
 AVAILABLE = MappingProxyType(

@@ -3,8 +3,9 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 """Testing of world-to-world transitions stemming from player actions."""
 
-from dataclasses import fields, replace
 import random
+from dataclasses import fields, replace
+
 import pytest
 
 from droll import heroes, player, struct, world
@@ -197,7 +198,7 @@ class TestPlayer:
 # Shorthand: method returns unsorted generator
 def complete(*args):
     """Return sorted list of completions for testing purposes."""
-    return list(sorted(player.complete(*args)))
+    return sorted(player.complete(*args))
 
 
 class TestComplete:
@@ -271,8 +272,8 @@ class TestComplete:
         # Special case associated with 'elixir'
         game = replace(game, party=struct.Party())
         game = replace(game, treasure=struct.Treasure())
-        assert complete(game, ("elixir", ""), "", 1) == list(
-            sorted(struct.field_names(struct.Party))
+        assert complete(game, ("elixir", ""), "", 1) == sorted(
+            struct.field_names(struct.Party)
         )
 
     def test_complete2(self):

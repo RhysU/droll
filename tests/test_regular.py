@@ -3,8 +3,9 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 """Tests for regular module helpers."""
 
-from dataclasses import fields, replace
 import random
+from dataclasses import fields, replace
+
 import pytest
 
 from droll import dice, heroes, player, regular, struct, world
