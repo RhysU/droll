@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 import pytest
 
-from droll import heroes, struct
+from droll import help, heroes, struct
 from droll.display import DisplayMode
 from droll.game import Game
 from droll.player import Default
@@ -152,7 +152,7 @@ def test_shell_help_dungeon(topic):
     s = _mechanical_shell(Game())
     with patch("sys.stdout", new_callable=io.StringIO) as fake_out:
         s.onecmd(f"help {topic}")
-    assert s.doc_hero_rules in fake_out.getvalue()
+    assert help.HERO_RULES in fake_out.getvalue()
 
 
 @pytest.mark.parametrize("topic", struct.field_names(struct.Party))

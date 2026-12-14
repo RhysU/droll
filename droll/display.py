@@ -11,6 +11,7 @@ from . import struct
 
 __all__ = (
     "DisplayMode",
+    "banner",
     "compact_summary",
 )
 
@@ -20,6 +21,12 @@ class DisplayMode(Enum):
 
     CURRENT = "current"
     MECHANICAL = "mechanical"
+
+
+def banner(text: str) -> str:
+    """Format text as a horizontal rule: ── text ─────────..."""
+    prefix = f"\u2500\u2500 {text} "
+    return f"{prefix}{'─' * max(0, 50 - len(prefix))}"
 
 
 # Dragons always show count (tracking them is crucial to gameplay)
