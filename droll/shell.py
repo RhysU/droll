@@ -10,7 +10,7 @@ import sys
 import textwrap
 
 from . import display, struct
-from .game import Game, GameState
+from .game import Game, GameState, History
 from .struct import DrollError
 
 __all__ = ("Shell",)
@@ -28,8 +28,7 @@ class Shell(cmd.Cmd):
         super().__init__()
         assert game is not None
         self._game = game
-        self._undo = None
-        self._command_count = 0
+        self._history = History()
         self._banner_delve = 0  # Delve whose banner was last printed
         self._display_mode = display_mode
         _color = (
@@ -53,13 +52,11 @@ class Shell(cmd.Cmd):
 
     def preloop(self) -> None:
         """Prepare a new game and start the first delve."""
-        assert self._undo is None, "Cannot call preloop(...) multiple times."
-        self._undo = []
         self.postcmd(stop=False, line="")  # Prints initial world state
 
     def _postcmd_current(self, stop, line) -> None:
         """Display state using the compact summary format."""
-        self.prompt = f"{self._prompt_color}{self._command_count:02d} {self._game.player_name}> {self._reset}"
+        self.prompt = f"{self._prompt_color}{self._history.moves:02d} {self._game.player_name}> {self._reset}"
         print()
         # Name the hero each delve, pointing once to 'help ability'
         delve = self._game.world.delve
@@ -149,8 +146,7 @@ class Shell(cmd.Cmd):
         ]
 
     def onecmd(self, line, *, raises=False) -> GameState:
-        """Performs undo tracking whenever undo won't cause re-roll/re-draw."""
-        # Track observable state before and after command processing.
+        """Record commands in history and print any DrollError."""
         before = copy.copy(self._game)
         try:
             result = GameState.PLAY
@@ -161,32 +157,15 @@ class Shell(cmd.Cmd):
             print(f"{self._error}{' '.join(e.args)}{self._reset}")
             return result
 
-        # Retain only undo candidates that disallow cheating.
-        # Okay would be 'Oh! I should have used a fighter on the goblin!'
-        # Not okay would be undoing a 'descend' to roll a different dungeon.
-        if line == "undo":
-            pass  # Retaining undo operations would break multiple undos
-        elif self._game == before:
-            pass  # No change in state (e.g. help) so nothing to track
-        elif self._game.randstate() == before.randstate():
-            self._undo.append(before)  # Same random state so undo permitted
-        else:
-            self._undo.clear()  # Random state mutated so no undo permitted
-
-        if self._game != before:
-            self._command_count += -1 if line == "undo" else 1
+        if self.parseline(line)[0] != "undo":
+            self._history.record(before, self._game)
 
         return result
 
     def do_undo(self, line) -> GameState:
         """Undo prior commands.  Only permitted when nothing rolled/drawn."""
         _no_arguments(line)
-        if self._undo:
-            # Assertion confirms onecmd(...) processing matches expectations
-            assert self._game.randstate() == self._undo[-1].randstate()
-            self._game = self._undo.pop()
-        else:
-            raise DrollError("Cannot undo any prior command(s).")
+        self._game = self._history.undo()
         return GameState.PLAY
 
     def do_EOF(self, line) -> GameState:
@@ -244,7 +223,7 @@ class Shell(cmd.Cmd):
         names = self._game.completenames(
             text=text, head=_tokenize(line[:begidx]), tail=_tokenize(line[begidx:])
         )
-        if self._undo and "undo".startswith(text):
+        if self._history.undoable and "undo".startswith(text):
             names.append("undo")
         # Trailing space causes tab completion to insert token separators
         return [x + " " for x in names]
@@ -271,7 +250,7 @@ class Shell(cmd.Cmd):
     def get_names(self):
         """Compute potential help topics from contextual completions."""
         names = self._game.completenames(text="", head=[], tail=[])
-        if self._undo:
+        if self._history.undoable:
             names.append("undo")
         return (
             ["do_" + x for x in names]
