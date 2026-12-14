@@ -195,15 +195,19 @@ def reroll(
         targets, allow_dragon
     )
 
-    # Decrement hero and regroup BEFORE any dice are rolled to prevent
-    # stochastic exploitation: a rolled result cannot be immediately spent.
+    # Decrement hero, regroup, and targets BEFORE any dice are rolled to
+    # prevent stochastic exploitation: a rolled result cannot be immediately
+    # spent.  Failing here also consumes no randomness.
     party = decrement_party(world.party, hero)
     regroup = decrement_regroup(world.regroup, hero)
-
+    for target in party_targets:
+        party = decrement_party(party, target)
     dungeon = world.dungeon
+    for target in dungeon_targets:
+        # No dungeon dice before descending
+        dungeon = decrement_dungeon(dungeon or Dungeon(), target)
+
     if dungeon_targets:
-        for target in dungeon_targets:
-            dungeon = decrement_dungeon(dungeon, target)
         increased = roll_dungeon(
             dice=len(dungeon_targets), randrange=randrange
         )
@@ -216,8 +220,6 @@ def reroll(
         )
 
     if party_targets:
-        for target in party_targets:
-            party = decrement_party(party, target)
         increased, _ = roll_party(dice=len(party_targets), randrange=randrange)
         party = Party(
             *map(

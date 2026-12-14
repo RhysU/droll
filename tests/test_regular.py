@@ -89,6 +89,33 @@ class TestRerollParty:
         with pytest.raises(DrollError):
             regular.reroll(self.world, randrange, "scroll", ("nonexistent",))
 
+    def test_reroll_dungeon_before_descending_raises(self):
+        """Rerolling dungeon dice before descending finds none to reroll."""
+        w = replace(self.world, dungeon=None)
+        with pytest.raises(DrollError, match="At least 1 goblin required"):
+            regular.reroll(
+                w, self._canned_randrange([]), "scroll", ("goblin",)
+            )
+
+    def test_reroll_party_before_descending(self):
+        """Rerolling party dice before descending succeeds."""
+        w = replace(self.world, dungeon=None)
+        result = regular.reroll(
+            w, self._canned_randrange([0]), "scroll", ("fighter",)
+        )
+        assert result.party.scroll == 1
+        assert result.dungeon is None
+
+    def test_reroll_checks_all_targets_before_rolling(self):
+        """A missing party target fails before dungeon dice roll."""
+        with pytest.raises(DrollError):
+            regular.reroll(
+                self.world,
+                self._canned_randrange([]),
+                "scroll",
+                ("goblin", "mage"),
+            )
+
     def test_reroll_requires_hero_before_rolling(self):
         """A rolled scroll cannot pay the cost of the reroll (issue #105)."""
         w = replace(self.world, party=replace(self.world.party, scroll=0))
