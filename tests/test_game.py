@@ -4,6 +4,7 @@
 """Testing of Game (at least driving with basic commands)."""
 
 import copy
+import json
 import random
 from dataclasses import replace
 
@@ -370,3 +371,62 @@ def test_failed_commands_consume_no_randomness(player):
             g.apply(*command)
         except DrollError:
             assert g.randstate() == before, command
+
+
+def _json(data: dict) -> dict:
+    """Round trip data through JSON text."""
+    return json.loads(json.dumps(data))
+
+
+@pytest.mark.parametrize("player", _PLAYERS, ids=lambda p: p.name)
+def test_game_round_trip_before_descend(player):
+    """Restored games keep the state every game starts in."""
+    g = Game(player=player, random=random.Random(231))
+    restored = Game.from_dict(_json(g.to_dict()))
+    assert restored == g
+    w = restored.world
+    assert (w.delve, w.depth, w.dungeon) == (1, 0, None)
+    assert w.ability is True  # Equality alone accepts 1
+
+
+@pytest.mark.parametrize("player", _PLAYERS, ids=lambda p: p.name)
+def test_game_round_trip_after_descend(player):
+    """Restored games compare equal once a dungeon is rolled."""
+    g = Game(player=player, random=random.Random(231))
+    g.descend()
+    assert Game.from_dict(_json(g.to_dict())) == g
+
+
+@pytest.mark.parametrize("name", ["Default", "Nobody"])
+def test_game_to_dict_unknown_player(name):
+    """Only players restorable by name serialize."""
+    g = Game(player=Default)
+    g._player = replace(Default, name=name)
+    with pytest.raises(ValueError):
+        g.to_dict()
+
+
+@pytest.mark.parametrize("name", ["AVAILABLE", "crusader"])
+def test_game_from_dict_unknown_player(name):
+    """Only heroes attributes holding a Player restore."""
+    data = Game(player=Default).to_dict()
+    data["player"] = name
+    with pytest.raises(TypeError):
+        Game.from_dict(data)
+
+
+def test_history_round_trip():
+    """Restored history undoes to equal games with equal moves."""
+    g = Game(random=random.Random(4), player=Default)
+    g.descend()
+    g._world = replace(g._world, dungeon=struct.Dungeon(goblin=1, ooze=1))
+    h = History()
+    for hero, target in (("fighter", "goblin"), ("cleric", "ooze")):
+        before = copy.copy(g)
+        g.apply(hero, target)
+        h.record(before, g)
+    restored = History.from_dict(_json(h.to_dict()))
+    assert restored.moves == h.moves == 2
+    assert restored.undo() == h.undo()
+    assert restored.undo() == h.undo()
+    assert not restored.undoable

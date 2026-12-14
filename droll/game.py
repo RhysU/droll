@@ -4,12 +4,13 @@
 """Tracks details associated with a playable game."""
 
 import copy
+import dataclasses
 import enum
 import inspect
 from collections.abc import Sequence
 from random import Random
 
-from . import dungeon, player, struct, world
+from . import dungeon, heroes, player, struct, world
 from .struct import DrollError
 
 __all__ = (
@@ -66,6 +67,31 @@ class Game:
             f", delve={self._world.delve}"
             f", depth={self._world.depth})"
         )
+
+    def to_dict(self) -> dict:
+        """JSON-compatible data restorable by from_dict(...)."""
+        if getattr(heroes, self._player.name, None) is not self._player:
+            raise ValueError(f"Unknown player '{self._player.name}'.")
+        version, internal, gauss = self._random.getstate()
+        return {
+            "player": self._player.name,
+            "world": dataclasses.asdict(self._world),
+            "random": [version, list(internal), gauss],
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Game":
+        """Restore a Game from to_dict(...) data."""
+        player = getattr(heroes, data["player"])
+        if not isinstance(player, struct.Player):
+            raise TypeError(f"'{data['player']}' names no player.")
+        new = object.__new__(cls)
+        new._player = player
+        new._world = _world_from_dict(data["world"])
+        version, internal, gauss = data["random"]
+        new._random = Random()
+        new._random.setstate((version, tuple(internal), gauss))
+        return new
 
     def randstate(self) -> tuple:
         """The current random state for comparison."""
@@ -242,6 +268,25 @@ class Game:
         )
 
 
+def _world_from_dict(data: dict) -> struct.World:
+    """Invert dataclasses.asdict(...) for a World."""
+    dungeon, treasure = data["dungeon"], data["treasure"]
+    return struct.World(
+        **{
+            **data,
+            "dungeon": None if dungeon is None else struct.Dungeon(**dungeon),
+            "party": struct.Party(**data["party"]),
+            "regroup": struct.Regroup(
+                discard=struct.Party(**data["regroup"]["discard"])
+            ),
+            "treasure": struct.Treasure(
+                own=struct.Artifacts(**treasure["own"]),
+                box=struct.Artifacts(**treasure["box"]),
+            ),
+        }
+    )
+
+
 class History:
     """Prior games restorable without re-rolling or re-drawing."""
 
@@ -249,6 +294,21 @@ class History:
         """Begin with no moves and nothing to undo."""
         self._games = []
         self.moves = 0  # Changing commands net of undos
+
+    def to_dict(self) -> dict:
+        """JSON-compatible data restorable by from_dict(...)."""
+        return {
+            "moves": self.moves,
+            "games": [g.to_dict() for g in self._games],
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "History":
+        """Restore a History from to_dict(...) data."""
+        new = cls()
+        new.moves = data["moves"]
+        new._games = [Game.from_dict(g) for g in data["games"]]
+        return new
 
     @property
     def undoable(self) -> bool:

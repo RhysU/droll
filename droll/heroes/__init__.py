@@ -5,6 +5,7 @@
 
 from types import MappingProxyType
 
+from ..player import Default
 from .crusader import Crusader, Paladin
 from .enchantress import Beguiler, Enchantress
 from .halfgoblin import Chieftain, HalfGoblin
@@ -22,6 +23,7 @@ __all__ = (
     "Chieftain",
     "Commander",
     "Crusader",
+    "Default",
     "DragonSlayer",
     "Enchantress",
     "HalfGoblin",
