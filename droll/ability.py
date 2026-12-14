@@ -353,17 +353,19 @@ def paladin_ability(
                 f"Exactly {world.dungeon.potion} heroes to revive required."
             )
 
-        # Draw treasure for each chest
-        treasure = world.treasure
-        for _ in range(world.dungeon.chest):
-            treasure = draw_treasure(treasure, randrange)
-        world = replace(world, treasure=treasure)
-
         # Revive heroes for each potion
         party = world.party
         for revived in targets[1:]:
             party = increment_party(party, revived)
         world = replace(world, party=party)
+
+        # Draw treasure for each chest after all validation
+        world = replace(
+            world,
+            treasure=draw_treasure(
+                world.treasure, randrange, count=world.dungeon.chest
+            ),
+        )
 
     # Clear the entire dungeon (all monsters, chests, potions, dragons)
     world = replace(world, dungeon=struct.Dungeon())

@@ -266,6 +266,25 @@ def test_moves_unchanged(line):
     assert s._history.moves == 1
 
 
+def test_undo_after_failed_chest():
+    """Undo after a failed chest command keeps random state."""
+    s = _mechanical_shell(Game(random=random.Random(4), player=Default))
+    s.preloop()
+    s.onecmd("descend", raises=True)
+    s._game._world = replace(
+        s._game._world,
+        dungeon=struct.Dungeon(goblin=1, chest=1),
+        party=struct.Party(fighter=1, thief=1),
+    )
+    s.onecmd("fighter goblin", raises=True)
+    with pytest.raises(DrollError):
+        s.onecmd("fighter chest", raises=True)
+    randstate = s._game.randstate()
+    s.onecmd("undo", raises=True)
+    assert s._game.randstate() == randstate
+    assert s._game.world.dungeon.goblin == 1
+
+
 def test_undo_in_available_commands():
     """Verify undo appears only when undo stack is not empty."""
     s = _mechanical_shell(Game(random=random.Random(42), player=Default))

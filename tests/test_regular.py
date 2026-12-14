@@ -613,6 +613,46 @@ def test_open_all_before_monsters_defeated():
         regular.open_all(w, _UNUSED, "thief", ("chest",))
 
 
+@pytest.mark.parametrize(
+    "action, dungeon, party",
+    [
+        (regular.open_one, struct.Dungeon(chest=1), struct.Party()),
+        (regular.open_one, struct.Dungeon(), struct.Party(thief=1)),
+        (regular.open_all, struct.Dungeon(chest=2), struct.Party()),
+    ],
+)
+def test_open_validates_before_drawing(action, dungeon, party):
+    """Opening validates hero and chest before drawing treasure."""
+    w = replace(world.new_world(), dungeon=dungeon, party=party)
+    with pytest.raises(DrollError):
+        action(w, _UNUSED, "thief", ("chest",))
+
+
+def test_open_all_validates_box_before_drawing():
+    """Opening more chests than the box holds fails before drawing."""
+    w = struct.World(
+        dungeon=struct.Dungeon(chest=2),
+        party=struct.Party(thief=1),
+        treasure=struct.Treasure(box=struct.Artifacts(sword=1)),
+    )
+    with pytest.raises(DrollError):
+        regular.open_all(w, _UNUSED, "thief", ("chest",))
+
+
+@pytest.mark.parametrize(
+    "targets",
+    [("goblin", "scroll"), ("goblin", "goblin")],
+)
+def test_reroll_validates_before_rolling(targets):
+    """Re-roll validates every target before rolling."""
+    w = struct.World(
+        dungeon=struct.Dungeon(goblin=1),
+        party=struct.Party(scroll=1),
+    )
+    with pytest.raises(DrollError):
+        regular.reroll(w, _UNUSED, "scroll", targets)
+
+
 def test_quaff_no_potions():
     """Cannot quaff when no potions are available."""
     w = struct.World(
