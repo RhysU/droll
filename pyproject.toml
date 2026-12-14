@@ -17,8 +17,8 @@ classifiers = [
 
 [project.optional-dependencies]
 dev = [
-    "flake8",
     "pytest",
+    "ruff~=0.17.7",
 ]
 
 [project.scripts]

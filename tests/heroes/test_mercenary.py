@@ -4,6 +4,7 @@
 """Tests for Mercenary/Commander hero abilities."""
 
 import random
+
 import pytest
 
 from droll import struct

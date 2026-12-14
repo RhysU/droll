@@ -4,10 +4,11 @@
 """Ability functions for all heroes."""
 
 from dataclasses import replace
+
 from . import regular, special, struct
 from .dungeon import (
-    defeated_monsters,
     decrement_dungeon,
+    defeated_monsters,
     eliminate_dungeon,
     increment_dungeon,
 )
@@ -16,13 +17,13 @@ from .struct import DrollError
 from .treasure import draw_treasure, replace_treasure
 
 __all__ = (
-    "default_ability",
     "bard_ability",
     "battlemage_ability",
     "beguiler_ability",
     "chieftain_ability",
     "commander_ability",
     "crusader_ability",
+    "default_ability",
     "dragonslayer_ability",
     "enchantress_ability",
     "halfgoblin_ability",

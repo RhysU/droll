@@ -4,6 +4,7 @@
 """Tests for Crusader/Paladin hero abilities."""
 
 import random
+
 import pytest
 
 from droll import player, struct

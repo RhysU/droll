@@ -3,8 +3,9 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 """Testing of basic world-to-world transitions."""
 
-from dataclasses import replace
 import random
+from dataclasses import replace
+
 import pytest
 
 from droll import dice, dungeon, struct, treasure, world

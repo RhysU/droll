@@ -368,3 +368,8 @@ Run unit tests with:
 ```
 pytest
 ```
+
+Lint with:
+```
+ruff check
+```

@@ -6,16 +6,17 @@
 import io
 import random
 import typing
-import pytest
 from dataclasses import replace
 from unittest.mock import patch
 
+import pytest
+
 from droll import heroes, struct
 from droll.display import DisplayMode
-from droll.struct import DrollError
 from droll.game import Game
 from droll.player import Default
 from droll.shell import Shell
+from droll.struct import DrollError
 
 
 def _mechanical_shell(game: Game) -> Shell:
@@ -110,11 +111,13 @@ def test_shell_help():
     s.help_treasure()
 
 
-_HELP_COMPLETIONS = """
-    ability bait champion chest cleric descend dragon elixir fighter goblin
-    mage ooze portal potion reroll retire retreat ring scale sceptre score
-    scroll skeleton sword talisman thief tools treasure undo
-""".split()
+_HELP_COMPLETIONS = [
+    "ability", "bait", "champion", "chest", "cleric", "descend", "dragon",
+    "elixir", "fighter", "goblin", "mage", "ooze", "portal", "potion",
+    "reroll", "retire", "retreat", "ring", "scale", "sceptre", "score",
+    "scroll", "skeleton", "sword", "talisman", "thief", "tools", "treasure",
+    "undo",
+]
 
 
 @pytest.mark.parametrize("descend", [False, True])
@@ -163,7 +166,7 @@ def test_shell_help_party_aligned(topic):
 
 
 # Strategy for testing, further below, will turn docstrings into assertions
-def parse_summary_command(text) -> typing.Iterable[typing.Tuple[str, str]]:
+def parse_summary_command(text) -> typing.Iterable[tuple[str, str]]:
     """Parse input like the following into (summary, command) tuples:
 
     (delve=1, hello
@@ -177,7 +180,7 @@ def parse_summary_command(text) -> typing.Iterable[typing.Tuple[str, str]]:
         if line.startswith("(delve="):
             summaries.append(line)
         elif line.startswith("("):  # For example, "(Bard  6) descend"
-            command = line[line.index(") ") + 2 :]  # noqa: E203
+            command = line[line.index(") ") + 2 :]
             commands.append(command)
     return zip(summaries, commands)
 

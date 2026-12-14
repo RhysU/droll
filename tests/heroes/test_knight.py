@@ -6,7 +6,7 @@
 import random
 
 from droll import struct
-from droll.heroes.knight import Knight, DragonSlayer, _knight_roll_party
+from droll.heroes.knight import DragonSlayer, Knight, _knight_roll_party
 
 # Known to be unused because it would raise NameErrors on any use
 _UNUSED = object()

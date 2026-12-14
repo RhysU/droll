@@ -3,8 +3,7 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 """Tests for the compact display module."""
 
-from droll import display
-from droll import struct
+from droll import display, struct
 
 
 def test_format_items_multiple_items():
@@ -47,7 +46,10 @@ def test_format_available_negative_delta():
     """Test retire shows negative delta when portal consumed at low depth."""
     available = ["retire", "retreat"]
     deltas = {"retire": -1, "retreat": 0}
-    assert display._format_available(available, deltas) == "retire(-1 score) retreat(+0 score)"
+    assert (
+        display._format_available(available, deltas)
+        == "retire(-1 score) retreat(+0 score)"
+    )
 
 
 def test_format_dungeon_empty():

@@ -3,14 +3,16 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 """Functionality for hero-agnostic regular actions."""
 
+from collections.abc import Callable, Sequence
+from collections.abc import Set as AbstractSet
 from dataclasses import replace
 from operator import add
-from collections.abc import Callable, Sequence, Set
+
 from .dice import roll_dungeon, roll_party
 from .dungeon import (
     DRAGON_BLOCKING_THRESHOLD,
-    defeated_monsters,
     decrement_dungeon,
+    defeated_monsters,
     eliminate_dungeon,
 )
 from .party import decrement_party, decrement_regroup, increment_party
@@ -239,8 +241,8 @@ def reroll(
 def distinct_heroes(
     heroes: Sequence[str],
     *,
-    wildcard: Set[str] = frozenset(),
-    interchangeable: Set[str] = frozenset(),
+    wildcard: AbstractSet[str] = frozenset(),
+    interchangeable: AbstractSet[str] = frozenset(),
 ) -> int:
     """How many distinct heroes does the given list represent?
 
@@ -259,10 +261,10 @@ def distinct_heroes(
 
 def defeat_dragon_heroes(
     *heroes,
-    disallowed_heroes: Set[str] = frozenset({"scroll"}),
+    disallowed_heroes: AbstractSet[str] = frozenset({"scroll"}),
     required: int = 3,
-    wildcard: Set[str] = frozenset(),
-    interchangeable: Set[str] = frozenset(),
+    wildcard: AbstractSet[str] = frozenset(),
+    interchangeable: AbstractSet[str] = frozenset(),
 ) -> None:
     """Validate sufficiently many distinct heroes to slay a dragon.
 
