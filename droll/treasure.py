@@ -22,10 +22,7 @@ __all__ = (
 
 def _draw(box: Artifacts, randrange: RandRange) -> str:
     """Draw a random treasure from the box, weighted by counts."""
-    total = sum(field_values(box))
-    if not total:
-        raise DrollError("No items remaining in the box")
-    choice = randrange(0, total)
+    choice = randrange(0, sum(field_values(box)))
     cumulative = 0
     for name, count in field_items(box):
         cumulative += count
@@ -34,14 +31,26 @@ def _draw(box: Artifacts, randrange: RandRange) -> str:
     raise RuntimeError("Unreachable")
 
 
-def draw_treasure(treasure: Treasure, randrange: RandRange) -> Treasure:
-    """Draw a single item from the box into the player's own artifacts."""
-    drawn = _draw(box=treasure.box, randrange=randrange)
-    return replace(
-        treasure,
-        own=replace(treasure.own, **{drawn: getattr(treasure.own, drawn) + 1}),
-        box=replace(treasure.box, **{drawn: getattr(treasure.box, drawn) - 1}),
-    )
+def draw_treasure(
+    treasure: Treasure, randrange: RandRange, *, count: int = 1
+) -> Treasure:
+    """Draw count items from the box into the player's own artifacts.
+
+    Raises DrollError before drawing when the box holds fewer."""
+    remaining = sum(field_values(treasure.box))
+    if remaining < count:
+        raise DrollError(
+            f"{count} treasure required but box holds {remaining}."
+        )
+    for _ in range(count):
+        drawn = _draw(box=treasure.box, randrange=randrange)
+        own, box = treasure.own, treasure.box
+        treasure = replace(
+            treasure,
+            own=replace(own, **{drawn: getattr(own, drawn) + 1}),
+            box=replace(box, **{drawn: getattr(box, drawn) - 1}),
+        )
+    return treasure
 
 
 def replace_treasure(treasure: Treasure, item: str) -> Treasure:

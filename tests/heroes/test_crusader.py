@@ -125,6 +125,20 @@ def test_paladin_ability_wrong_revivable_count():
         paladin_ability(world, _UNUSED, "ability", ("elixir", "mage"))
 
 
+def test_paladin_ability_validates_before_drawing():
+    """Paladin ability rejects bad revivals before opening chests."""
+    world = struct.World(
+        ability=True,
+        dungeon=struct.Dungeon(chest=1, potion=1),
+        treasure=struct.Treasure(
+            own=struct.Artifacts(elixir=1),
+            box=struct.Artifacts(sword=1),
+        ),
+    )
+    with pytest.raises(struct.DrollError):
+        paladin_ability(world, _UNUSED, "ability", ("elixir", "portal"))
+
+
 def test_paladin_ability_requires_treasure():
     """Paladin ability fails without specifying treasure."""
     world = struct.World(

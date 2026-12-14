@@ -8,7 +8,7 @@ from dataclasses import replace
 import random
 import pytest
 
-from droll import struct
+from droll import heroes, struct
 from droll.struct import DrollError
 from droll.game import Game, GameState, History
 from droll.player import Default
@@ -307,3 +307,65 @@ def test_history_moves():
     with pytest.raises(DrollError):
         h.undo()
     assert h.moves == 1
+
+
+def test_failed_chest_consumes_no_randomness():
+    """Failed chest command leaves random state unchanged."""
+    g = Game(random=random.Random(4))
+    g.descend()
+    g._world = replace(
+        g._world, dungeon=struct.Dungeon(chest=1), party=struct.Party(thief=1)
+    )
+    before = g.randstate()
+    with pytest.raises(DrollError):
+        g.apply("fighter", "chest")
+    assert g.randstate() == before
+
+
+_PLAYERS = [
+    getattr(heroes, name) for name in heroes.__all__ if name != "AVAILABLE"
+]
+_NOUNS = (
+    *struct.field_names(struct.Party),
+    *struct.field_names(struct.Artifacts),
+    "ability",
+    "bait",
+    "elixir",
+    "reroll",
+)
+_TARGETS = (
+    *struct.field_names(struct.Party),
+    *struct.field_names(struct.Dungeon),
+    *struct.field_names(struct.Artifacts),
+)
+
+
+def _random_world(w: struct.World, rng: random.Random) -> struct.World:
+    """Scatter 0, 1, or 2 of every die and owned treasure across w."""
+    def counts(cls):
+        return cls(*(rng.randrange(3) for _ in struct.field_names(cls)))
+
+    return replace(
+        w,
+        depth=1,
+        ability=rng.random() < 0.5,
+        dungeon=counts(struct.Dungeon),
+        party=counts(struct.Party),
+        treasure=replace(w.treasure, own=counts(struct.Artifacts)),
+    )
+
+
+@pytest.mark.parametrize("player", _PLAYERS, ids=lambda p: p.name)
+def test_failed_commands_consume_no_randomness(player):
+    """Every failing command leaves random state unchanged."""
+    rng = random.Random(233)
+    g = Game(player=player, random=random.Random(233))
+    for _ in range(2000):
+        g._world = _random_world(g.world, rng)
+        command = [rng.choice(_NOUNS)]
+        command += rng.choices(_TARGETS, k=rng.randrange(4))
+        before = g.randstate()
+        try:
+            g.apply(*command)
+        except DrollError:
+            assert g.randstate() == before, command

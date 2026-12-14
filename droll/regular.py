@@ -92,12 +92,13 @@ def open_one(
         raise DrollError(f"Exactly 1 target required but {len(targets)} given.")
     if after_monsters and not defeated_monsters(world.dungeon):
         raise DrollError("Monsters must be defeated before opening.")
+    # Validate via decrements before drawing treasure
     return replace(
         world,
-        treasure=draw_treasure(world.treasure, randrange),
         dungeon=decrement_dungeon(world.dungeon, targets[0]),
         party=decrement_party(world.party, hero),
         regroup=decrement_regroup(world.regroup, hero),
+        treasure=draw_treasure(world.treasure, randrange),
     )
 
 
@@ -117,15 +118,13 @@ def open_all(
     howmany = getattr(world.dungeon, targets[0])
     if not howmany:
         raise DrollError(f"At least 1 {targets[0]} required.")
-    treasure = world.treasure
-    for _ in range(howmany):
-        treasure = draw_treasure(treasure, randrange)
+    # Validate via decrements before drawing treasure
     return replace(
         world,
-        treasure=treasure,
         dungeon=eliminate_dungeon(world.dungeon, targets[0]),
         party=decrement_party(world.party, hero),
         regroup=decrement_regroup(world.regroup, hero),
+        treasure=draw_treasure(world.treasure, randrange, count=howmany),
     )
 
 
@@ -325,11 +324,11 @@ def defeat_dragon(
     # Attempt was successful, so update experience and treasure
     return replace(
         world,
-        treasure=draw_treasure(world.treasure, randrange),
         experience=world.experience + 1,
         party=party,
         dungeon=eliminate_dungeon(world.dungeon, targets[0]),
         regroup=regroup,
+        treasure=draw_treasure(world.treasure, randrange),
     )
 
 
