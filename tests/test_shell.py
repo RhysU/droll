@@ -14,6 +14,7 @@ import pytest
 from droll import heroes, struct
 from droll.display import DisplayMode
 from droll.game import Game
+from droll.help import help_text
 from droll.player import Default
 from droll.shell import Shell
 from droll.struct import DrollError
@@ -133,6 +134,23 @@ def test_shell_complete_help(descend):
     assert s.complete_help("sc", "help sc", 5, 7) == [
         "scale ", "sceptre ", "score ", "scroll "
     ]
+
+
+@pytest.mark.parametrize("name", heroes.AVAILABLE)
+def test_help_text_is_silent_and_matches_shell(name, capsys):
+    game = Game(player=heroes.AVAILABLE[name])
+    shell = _mechanical_shell(game)
+    for method in vars(Shell):
+        if method.startswith("help_"):
+            text = help_text(method.removeprefix("help_"), game)
+            assert capsys.readouterr().out == ""
+            getattr(shell, method)()
+            assert capsys.readouterr().out == text + "\n"
+
+
+def test_unknown_help_topic():
+    with pytest.raises(KeyError):
+        help_text("unknown", Game())
 
 
 @pytest.mark.parametrize("topic", _HELP_COMPLETIONS)
