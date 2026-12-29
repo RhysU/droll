@@ -206,38 +206,45 @@ class Game:
                 pass
         return deltas
 
+    def feasible(self, *tokens: str) -> bool:
+        """Whether a complete game command succeeds without changing this game.
+
+        Tokens use the same command names and arguments as the shell's game
+        actions, not shell-only commands such as undo or help. Check on a
+        copy so neither the world nor the random state can be advanced.
+        """
+        if not tokens:
+            return False
+        command, *args = tokens
+        trial = copy.copy(self)
+        try:
+            if command in {"descend", "retire", "retreat"}:
+                if args:
+                    return False
+                actions = {
+                    "descend": trial.descend,
+                    "retire": trial.retire,
+                    "retreat": trial.retreat,
+                }
+                actions[command]()
+            elif command == "ability":
+                trial.ability(*args)
+            elif command == "reroll":
+                trial.reroll(*args)
+            else:
+                trial.apply(*tokens)
+        except DrollError:
+            return False
+        return True
+
     def _possible_world_actions(self) -> list[str]:
         """Determine which world-level actions can currently succeed."""
-        possible = []
-        if self._world.ability:
-            try:
-                player.apply(
-                    self._player,
-                    self._world,
-                    lambda start, stop=None: start,
-                    "ability",
-                )
-                possible.append("ability")
-            except DrollError:
-                pass
-        for name, action in (
-            (
-                "descend",
-                lambda: world.descend(
-                    self._world,
-                    self._player.roll.dungeon,
-                    lambda start, stop=None: start,
-                ),
-            ),
-            ("retire", lambda: world.retire(self._world)),
-            ("retreat", lambda: world.retreat(self._world)),
-        ):
-            try:
-                action()
-                possible.append(name)
-            except DrollError:
-                pass
-        return possible
+        return [
+            command
+            for command in ("ability", "descend", "retire", "retreat")
+            if (command != "ability" or self._world.ability)
+            and self.feasible(command)
+        ]
 
     def completenames(
         self,

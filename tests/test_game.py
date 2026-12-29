@@ -430,3 +430,63 @@ def test_history_round_trip():
     assert restored.undo() == h.undo()
     assert restored.undo() == h.undo()
     assert not restored.undoable
+
+
+def test_feasible_checks_complete_commands_without_changing_game():
+    """Check full, partial, and invalid actions against a copy of the game."""
+    g = Game(random=random.Random(4), player=Default)
+    before = copy.copy(g)
+    assert g.feasible("descend")
+    assert not g.feasible()
+    assert not g.feasible("descend", "goblin")
+    assert not g.feasible("unknown")
+    assert not g.feasible("fighter")
+    assert g == before
+    g.descend()
+    g._world = replace(
+        g._world,
+        dungeon=struct.Dungeon(goblin=1, skeleton=1),
+        party=struct.Party(fighter=1, scroll=1),
+    )
+    before = copy.copy(g)
+    for tokens, expected in (
+        (("fighter", "goblin"), True),
+        (("fighter", "unknown"), False),
+        (("reroll", "goblin", "skeleton"), True),
+        (("reroll", "goblin", "unknown"), False),
+        (("retire",), False),
+        (("retreat",), True),
+        (("retreat", "goblin"), False),
+    ):
+        assert g.feasible(*tokens) is expected
+        assert g == before
+
+
+def test_feasible_ability_with_required_argument():
+    """A hero's incomplete ability is rejected, but a valid target works."""
+    g = Game(random=random.Random(4), player=heroes.Enchantress)
+    g.descend()
+    g._world = replace(g._world, dungeon=struct.Dungeon(goblin=1))
+    before = copy.copy(g)
+    assert not g.feasible("ability")
+    assert g.feasible("ability", "goblin")
+    assert not g.feasible("ability", "goblin", "goblin")
+    assert g == before
+    g.ability("goblin")
+    assert not g.feasible("ability", "goblin")
+
+
+def test_feasible_terminal_retire():
+    """A successful action ending the game is still feasible."""
+    g = Game(random=random.Random(4), player=Default)
+    for _ in range(2):
+        g.descend()
+        g._world = replace(g._world, dungeon=struct.Dungeon())
+        assert g.retire() == GameState.PLAY
+    g.descend()
+    g._world = replace(g._world, dungeon=struct.Dungeon())
+    before = copy.copy(g)
+    assert g.feasible("retire")
+    assert not g.feasible("retire", "goblin")
+    assert g == before
+    assert g.retire() == GameState.STOP
